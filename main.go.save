@@ -1,0 +1,60 @@
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+	"path/filepath"
+)
+
+func printUsage() {
+	fmt.Println("csv2jsonl — convert CSV to JSON Lines")
+	fmt.Println()
+	fmt.Println("Usage:")
+	fmt.Println("  csv2jsonl <input.csv> <output.jl>")
+	fmt.Println()
+	fmt.Println("Example:")
+	fmt.Println("  csv2jsonl housesInput.csv housesOutput.jl")
+}
+
+func validateInput(in string) error {
+	info, err := os.Stat(in)
+	if err != nil {
+		return fmt.Errorf("cannot stat input file: %w", err)
+	}
+	if info.IsDir() {
+		return fmt.Errorf("input path is a directory, not a file: 
+%s", in)
+	}
+	return nil
+}
+
+func ensureOutputDir(out string) error {
+	dir := filepath.Dir(out)
+	if dir == "." || dir == "" { // writing into current directory is 
+fine
+		return nil
+	}
+	return os.MkdirAll(dir, 0o755)
+}
+
+func main() {
+	if len(os.Args) != 3 {
+		printUsage()
+		os.Exit(1)
+	}
+
+	inPath := os.Args[1]
+	outPath := os.Args[2]
+
+	if err := validateInput(inPath); err != nil {
+		log.Fatalf("input error: %v", err)
+	}
+	if err := ensureOutputDir(outPath); err != nil {
+		log.Fatalf("output path error: %v", err)
+	}
+
+	fmt.Println("Arguments look good.")
+	fmt.Println("Next step: parse CSV and write JSON Lines…")
+}
+

@@ -1,0 +1,7 @@
+csv2jsonl
+*.exe
+*.dll
+*.dylib
+*.jl
+*.test
+coverage.out
